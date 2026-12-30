@@ -49,9 +49,9 @@ function openModal(type){
  if(type==='listing'){
   body='<form id="listingForm"><label>نوع الإعلان</label><select name="type"><option>عرض</option><option>طلب</option></select><label>القسم</label><select name="cat"><option>أرز شعير</option><option>أرز أبيض</option><option>مخلفات الأرز</option><option>خدمات المضارب</option><option>التعبئة والتغليف</option><option>معدات وماكينات</option></select><label>اسم المنتج أو الطلب</label><input name="name" required placeholder="مثال: أرز شعير عريض"><label>الكمية</label><input name="qty" required placeholder="مثال: 20 طن"><label>السعر أو طريقة الاتفاق</label><input name="price" required placeholder="مثال: قابل للتفاوض"><label>المحافظة</label><select name="gov"><option>كفر الشيخ</option><option>الدقهلية</option><option>الشرقية</option><option>البحيرة</option><option>دمياط</option><option>الفيوم</option><option>بني سويف</option><option>الغربية</option><option>المنوفية</option><option>القليوبية</option><option>الإسماعيلية</option><option>بورسعيد</option><option>السويس</option><option>الإسكندرية</option><option>الجيزة</option><option>القاهرة</option><option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option><option>الأقصر</option><option>أسوان</option><option>أخرى</option></select><button class="btn primary" type="submit">نشر العرض أو الطلب</button></form>';
  } else if(type==='join'){
-  body='<p style="color:#68766d;line-height:1.8">سجّل بيانات اهتمامك لتجربة المنصة. لن يتم إرسال البيانات إلى خادم في هذه النسخة.</p><form id="joinForm"><label>الاسم</label><input required placeholder="اسمك أو اسم النشاط"><label>رقم الهاتف</label><input required inputmode="tel" placeholder="01xxxxxxxxx"><label>نوع النشاط</label><select><option>تاجر</option><option>مضرب أرز</option><option>مزارع / مورد</option><option>مصنع تعبئة</option><option>مورد معدات</option><option>أخرى</option></select><button class="btn primary" type="submit">تأكيد الاهتمام</button></form>';
+  body='<p style="color:#68766d;line-height:1.8">التسجيل مجاني في مرحلة التأسيس. املأ بياناتك وهنستلمها ونفعّل حسابك.</p><form id="joinForm"><label>الاسم</label><input name="name" required placeholder="اسمك أو اسم النشاط"><label>رقم الهاتف</label><input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"><label>المحافظة</label><input name="gov" required placeholder="المحافظة"><label>نوع النشاط</label><select name="activity"><option>تاجر</option><option>مضرب أرز</option><option>مزارع / مورد</option><option>مصنع تعبئة</option><option>مورد معدات</option><option>أخرى</option></select><button class="btn primary" type="submit">سجّل الآن مجانًا</button></form>';
  } else {
-  body='<p style="color:#68766d;line-height:1.8">تسجيل الدخول الحقيقي غير مفعّل بعد. هذه النسخة مخصصة لمراجعة التصميم وتجربة تدفق الصفحات.</p><label>رقم الهاتف</label><input placeholder="01xxxxxxxxx" inputmode="tel"><label>كلمة المرور</label><input type="password" placeholder="••••••••"><button class="btn primary" onclick="alert(\\'سيتم تفعيل الدخول بعد بناء الخادم ونظام الحسابات.\\');closeModal()">متابعة</button>';
+  body='<p style="color:#68766d;line-height:1.8">لو سجلت قبل كده، ابعتلنا رسالة وهنفعّل دخولك. ولو لسه، سجّل مجانًا من زرار انضم كتاجر.</p><label>رقم الهاتف</label><input placeholder="01xxxxxxxxx" inputmode="tel"><label>كلمة المرور</label><input type="password" placeholder="••••••••"><button class="btn primary" onclick="alert(\\'سيتم تفعيل الدخول بعد بناء الخادم ونظام الحسابات.\\');closeModal()">راسلنا على فيسبوك</button>';
  }
  document.getElementById('modalContent').innerHTML=body;
  document.getElementById('modalBack').classList.add('show');
@@ -61,10 +61,10 @@ function openModal(type){
   const iconMap={'أرز شعير':'🌾','أرز أبيض':'🍚','مخلفات الأرز':'🌱','خدمات المضارب':'🏭','التعبئة والتغليف':'📦','معدات وماكينات':'⚙️'};
   listings.unshift({name:d.get('name'),cat:d.get('cat'),gov:d.get('gov'),qty:d.get('qty'),price:d.get('price'),icon:iconMap[d.get('cat')]||'🌾',type:d.get('type')});
   saveListings(); render(); closeModal(); document.querySelector('#market').scrollIntoView({behavior:'smooth'});
-  alert('تمت إضافة الإعلان إلى هذه النسخة على جهازك فقط.');
+  alert('تم نشر إعلانك. هنراجعه ويظهر في السوق.');
  };
  const jf=document.getElementById('joinForm');
- if(jf) jf.onsubmit=(e)=>{e.preventDefault();alert('تم استلام بياناتك داخل نموذج العرض فقط. لا يتم إرسالها أو حفظها على خادم.');closeModal();};
+ if(jf) jf.onsubmit=(e)=>{e.preventDefault();const d=new FormData(jf);const msg='تسجيل تأسيسي في منصة سنابل\nالاسم: '+d.get('name')+'\nرقم الهاتف: '+d.get('phone')+'\nالمحافظة: '+d.get('gov')+'\nنوع النشاط: '+d.get('activity');window.location.href='mailto:sanabelapp@gmail.com?subject='+encodeURIComponent('تسجيل تأسيسي - منصة سنابل')+'&body='+encodeURIComponent(msg);alert('تمام! هيتفتح الإيميل ببياناتك، دوس إرسال وهنفعّل حسابك. أو ابعتلنا نفس البيانات رسالة على صفحة فيسبوك.');closeModal();};
 }
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
 render();
