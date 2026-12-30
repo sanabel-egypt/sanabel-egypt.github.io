@@ -51,7 +51,7 @@ function openModal(type){
  } else if(type==='join'){
   body='<p style="color:#68766d;line-height:1.8">التسجيل مجاني في مرحلة التأسيس. املأ بياناتك وهنستلمها ونفعّل حسابك.</p><form id="joinForm"><label>الاسم</label><input name="name" required placeholder="اسمك أو اسم النشاط"><label>رقم الهاتف</label><input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"><label>المحافظة</label><input name="gov" required placeholder="المحافظة"><label>نوع النشاط</label><select name="activity"><option>تاجر</option><option>مضرب أرز</option><option>مزارع / مورد</option><option>مصنع تعبئة</option><option>مورد معدات</option><option>أخرى</option></select><button class="btn primary" type="submit">سجّل الآن مجانًا</button></form>';
  } else {
-  body='<p style="color:#68766d;line-height:1.8">لو سجلت قبل كده، ابعتلنا رسالة وهنفعّل دخولك. ولو لسه، سجّل مجانًا من زرار انضم كتاجر.</p><label>رقم الهاتف</label><input placeholder="01xxxxxxxxx" inputmode="tel"><label>كلمة المرور</label><input type="password" placeholder="••••••••"><button class="btn primary" onclick="alert(\\'سيتم تفعيل الدخول بعد بناء الخادم ونظام الحسابات.\\');closeModal()">راسلنا على فيسبوك</button>';
+  body='<p style="color:#68766d;line-height:1.8">لو سجلت قبل كده، ابعتلنا رسالة وهنفعّل دخولك. ولو لسه، سجّل مجانًا من زرار انضم كتاجر.</p><label>رقم الهاتف</label><input placeholder="01xxxxxxxxx" inputmode="tel"><label>كلمة المرور</label><input type="password" placeholder="••••••••"><button class="btn primary" onclick="window.open(\'https://m.me/SanabelRiceEgypt\',\'_blank\')">راسلنا على فيسبوك</button>';
  }
  document.getElementById('modalContent').innerHTML=body;
  document.getElementById('modalBack').classList.add('show');
