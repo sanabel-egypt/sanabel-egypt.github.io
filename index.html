@@ -29,6 +29,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 <script>
 const SANABEL_BACKEND={url:'https://lprneodpfgkqjelhkxzh.supabase.co',anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxwcm5lb2RwZmdrcWplbGhreHpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NzAxMjQsImV4cCI6MjExNDM0NjEyNH0.OqvoytVvf9u8q-Qn09xC2PhggbDbAztYQ69cSvvg11Q'}; // يملأ بعد إنشاء مشروع Supabase
 async function backendInsert(table,row){if(!SANABEL_BACKEND.url)return false;try{const r=await fetch(SANABEL_BACKEND.url+'/rest/v1/'+table,{method:'POST',headers:{apikey:SANABEL_BACKEND.anonKey,Authorization:'Bearer '+SANABEL_BACKEND.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});return r.ok}catch(e){return false}}
+backendInsert('visits',{page:location.pathname,referrer:document.referrer||'',user_agent:navigator.userAgent.slice(0,200)});
 async function backendLoadListings(){if(!SANABEL_BACKEND.url)return;try{const r=await fetch(SANABEL_BACKEND.url+'/rest/v1/listings?status=eq.approved&order=created_at.desc',{headers:{apikey:SANABEL_BACKEND.anonKey,Authorization:'Bearer '+SANABEL_BACKEND.anonKey}});if(!r.ok)return;const rows=await r.json();rows.forEach(x=>{if(listings.some(y=>y.name===x.name&&y.phone===x.phone))return;listings.unshift({name:x.name,cat:x.category,gov:x.governorate,qty:x.quantity,price:x.price,type:x.type,photo:x.photo||'',seller:x.seller,phone:x.phone,moisture:x.moisture,broken:x.broken,subcategory:x.subcategory,icon:'🌾'})});render()}catch(e){}}
 
 const sample=[
