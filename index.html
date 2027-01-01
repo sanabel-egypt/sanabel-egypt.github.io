@@ -38,10 +38,26 @@ const sample=[
 const STORE_KEY='sanabel_demo_listings_v2';
 let listings=[];
 try { listings = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || [...sample]; } catch(e) { listings=[...sample]; }
-function saveListings(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(listings)); } catch(e) {} }
-function render(){let q=document.getElementById('search').value.trim().toLowerCase(),c=document.getElementById('catFilter').value,g=document.getElementById('govFilter').value;let arr=listings.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(!c||x.cat===c)&&(!g||x.gov===g));document.getElementById('listings').innerHTML=arr.length?arr.map((x,i)=>`<article class="item"><div class="photo">${x.photo?`<img src="${x.photo}" style="width:100%;height:100%;object-fit:cover">`:x.icon}<span class="tag">${x.type}</span></div><div class="itemBody"><h3>${x.name}</h3><div class="meta"><span>⌖ ${x.gov}</span><span>◷ مضاف حديثًا</span></div><div class="price">${x.price} <small>· ${x.qty}</small></div><div class="itemFoot"><span class="verified">● بيانات نموذجية</span><button class="interest" onclick="interest('${x.name.replace(/'/g,"")}')">أنا مهتم</button></div></div></article>`).join(''):'<div class="empty">لا توجد نتائج مطابقة. جرّب تغيير كلمات البحث أو الفلاتر.</div>'}
+function saveListings(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(listings)); return true; } catch(e) { return false; } }
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function compressPhoto(file,done){
+  const fallback=()=>{const r=new FileReader();r.onload=()=>done(r.result);r.onerror=()=>done('');r.readAsDataURL(file);};
+  try{
+    const url=URL.createObjectURL(file); const img=new Image();
+    img.onload=()=>{ try{
+      const max=1200, scale=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); done(c.toDataURL('image/jpeg',0.82));
+    }catch(e){ URL.revokeObjectURL(url); fallback(); } };
+    img.onerror=()=>{ URL.revokeObjectURL(url); fallback(); };
+    img.src=url;
+  }catch(e){ fallback(); }
+}
+function showMessage(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalContent').innerHTML=html;document.getElementById('modalBack').classList.add('show');}
+function render(){let q=document.getElementById('search').value.trim().toLowerCase(),c=document.getElementById('catFilter').value,g=document.getElementById('govFilter').value;let arr=listings.map((x,i)=>({x,i})).filter(({x})=>(!q||String(x.name).toLowerCase().includes(q))&&(!c||x.cat===c)&&(!g||x.gov===g));document.getElementById('listings').innerHTML=arr.length?arr.map(({x,i})=>`<article class="item"><div class="photo">${x.photo?`<img src="${esc(x.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(x.icon||'🌾')}<span class="tag">${esc(x.type)}</span></div><div class="itemBody"><h3>${esc(x.name)}</h3><div class="meta"><span>⌖ ${esc(x.gov)}</span><span>◷ مضاف حديثًا</span></div><div class="price">${esc(x.price)} <small>· ${esc(x.qty)}</small></div><div class="itemFoot"><span class="verified">${x.phone?'● عرض من تاجر':'● بيانات نموذجية'}</span><button class="interest" onclick="interest(${i})">أنا مهتم</button></div></div></article>`).join(''):'<div class="empty">لا توجد نتائج مطابقة. جرّب تغيير كلمات البحث أو الفلاتر.</div>'}
 function filterCat(c){document.getElementById('catFilter').value=c;document.querySelector('#market').scrollIntoView({behavior:'smooth'});render()}
-function interest(n){const x=listings.find(i=>i.name===n);if(x&&x.phone){alert('تواصل مع '+x.seller+'\nرقم الهاتف: '+x.phone)}else{window.open('https://m.me/SanabelRiceEgypt','_blank')}}
+function interest(i){const x=listings[i];if(x&&x.phone){showMessage('تواصل مع البائع',`<p style="color:#68766d;line-height:1.9">العرض: <b>${esc(x.name)}</b><br>البائع: <b>${esc(x.seller)}</b><br>رقم الهاتف: <b dir="ltr">${esc(x.phone)}</b></p><a class="btn primary" style="display:inline-block;text-decoration:none" href="tel:${esc(x.phone)}">اتصل بالبائع</a>`)}else{window.open('https://m.me/SanabelRiceEgypt','_blank')}}
 function openModal(type){
  let title={login:'تسجيل الدخول',join:'انضم إلى سنابل',listing:'إضافة عرض أو طلب'}[type];
  document.getElementById('modalTitle').textContent=title;
@@ -59,11 +75,20 @@ function openModal(type){
  if(form) form.onsubmit=(e)=>{
   e.preventDefault(); const d=new FormData(form);
   const iconMap={'أرز شعير':'🌾','أرز أبيض':'🍚','مخلفات الأرز':'🌱','خدمات المضارب':'🏭','التعبئة والتغليف':'📦','معدات وماكينات':'⚙️'};
-  const finish=(photo)=>{listings.unshift({name:d.get('name'),cat:d.get('cat'),gov:d.get('gov'),qty:d.get('qty'),price:d.get('price'),icon:iconMap[d.get('cat')]||'🌾',type:d.get('type'),photo:photo||'',seller:d.get('seller'),phone:d.get('phone')});saveListings();render();closeModal();document.querySelector('#market').scrollIntoView({behavior:'smooth'});alert('تم نشر إعلانك في السوق.');};
-  const f=d.get('photo'); if(f&&f.size){const r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(f);}else finish('');
+  const finish=(photo)=>{
+    const item={name:d.get('name'),cat:d.get('cat'),gov:d.get('gov'),qty:d.get('qty'),price:d.get('price'),icon:iconMap[d.get('cat')]||'🌾',type:d.get('type'),photo:photo||'',seller:d.get('seller'),phone:d.get('phone')};
+    listings.unshift(item);
+    let saved=saveListings(), photoDropped=false;
+    if(!saved&&item.photo){item.photo='';photoDropped=true;saved=saveListings();}
+    render(); document.querySelector('#market').scrollIntoView({behavior:'smooth'});
+    const msg='عرض جديد على منصة سنابل\nالنوع: '+item.type+'\nالقسم: '+item.cat+'\nالمنتج: '+item.name+'\nالكمية: '+item.qty+'\nالسعر: '+item.price+'\nالمحافظة: '+item.gov+'\nالاسم: '+item.seller+'\nرقم الهاتف: '+item.phone;
+    const mail='mailto:sanabelapp@gmail.com?subject='+encodeURIComponent('عرض جديد - منصة سنابل')+'&body='+encodeURIComponent(msg);
+    showMessage('تم استلام عرضك ✅',`<p style="color:#68766d;line-height:1.9">عرضك ظهر في السوق على جهازك${photoDropped?'، لكن الصورة كانت كبيرة فاتحفظ العرض من غيرها':''}.<br>عشان يتنشر لكل التجار في مرحلة التأسيس، ابعت بياناته لسنابل بضغطة واحدة:</p><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" style="text-decoration:none" href="${mail}">ابعت العرض لسنابل بالإيميل</a><a class="btn outline" style="text-decoration:none" href="https://m.me/SanabelRiceEgypt" target="_blank" rel="noopener">راسلنا على فيسبوك</a></p>`);
+  };
+  const f=d.get('photo'); if(f&&f.size){compressPhoto(f,finish);}else finish('');
  };
  const jf=document.getElementById('joinForm');
- if(jf) jf.onsubmit=(e)=>{e.preventDefault();const d=new FormData(jf);const msg='تسجيل تأسيسي في منصة سنابل\nالاسم: '+d.get('name')+'\nرقم الهاتف: '+d.get('phone')+'\nالمحافظة: '+d.get('gov')+'\nنوع النشاط: '+d.get('activity');window.location.href='mailto:sanabelapp@gmail.com?subject='+encodeURIComponent('تسجيل تأسيسي - منصة سنابل')+'&body='+encodeURIComponent(msg);alert('تمام! هيتفتح الإيميل ببياناتك، دوس إرسال وهنفعّل حسابك. أو ابعتلنا نفس البيانات رسالة على صفحة فيسبوك.');closeModal();};
+ if(jf) jf.onsubmit=(e)=>{e.preventDefault();const d=new FormData(jf);const msg='تسجيل تأسيسي في منصة سنابل\nالاسم: '+d.get('name')+'\nرقم الهاتف: '+d.get('phone')+'\nالمحافظة: '+d.get('gov')+'\nنوع النشاط: '+d.get('activity');const mail='mailto:sanabelapp@gmail.com?subject='+encodeURIComponent('تسجيل تأسيسي - منصة سنابل')+'&body='+encodeURIComponent(msg);showMessage('خطوة أخيرة ويوصّلنا تسجيلك ✅',`<p style="color:#68766d;line-height:1.9">بياناتك جاهزة. ابعتها لسنابل بضغطة واحدة وهنفعّل حسابك في مرحلة التأسيس:</p><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" style="text-decoration:none" href="${mail}">ابعت التسجيل بالإيميل</a><a class="btn outline" style="text-decoration:none" href="https://m.me/SanabelRiceEgypt" target="_blank" rel="noopener">راسلنا على فيسبوك</a></p><p style="color:#68766d;font-size:13px;line-height:1.8;white-space:pre-line">${esc(msg)}</p>`);};
 }
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
 render();
