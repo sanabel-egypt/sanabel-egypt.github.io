@@ -1,0 +1,21 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة سنابل</title>
+<style>body{font-family:system-ui;background:#f7f5ee;color:#173f2d;margin:0;padding:20px}.card{background:#fff;border:1px solid #e3ddcb;border-radius:14px;padding:16px;margin:12px 0}button{background:#173f2d;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:4px}.rej{background:#9a3b3b}input{padding:11px;border:1px solid #ccc;border-radius:8px;margin:5px;width:min(320px,90%)}small{color:#68766d}</style></head>
+<body><h1>إدارة منصة سنابل</h1>
+<div id="login" class="card"><h3>دخول الإدارة</h3><input id="email" type="email" placeholder="الإيميل"><br><input id="pass" type="password" placeholder="كلمة المرور"><br><button onclick="login()">دخول</button><p id="msg"></p></div>
+<div id="panel" style="display:none"><button onclick="loadAll()">تحديث</button><h2>العروض للمراجعة</h2><div id="listings"></div><h2>التسجيلات</h2><div id="regs"></div><h2>البلاغات</h2><div id="reps"></div></div>
+<script>
+const B={url:'https://lprneodpfgkqjelhkxzh.supabase.co',anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxwcm5lb2RwZmdrcWplbGhreHpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NzAxMjQsImV4cCI6MjExNDM0NjEyNH0.OqvoytVvf9u8q-Qn09xC2PhggbDbAztYQ69cSvvg11Q'};
+let token='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function login(){const r=await fetch(B.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:B.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('pass').value})});const d=await r.json();if(!r.ok){document.getElementById('msg').textContent='بيانات الدخول غير صحيحة';return}token=d.access_token;document.getElementById('login').style.display='none';document.getElementById('panel').style.display='block';loadAll()}
+async function q(path){const r=await fetch(B.url+'/rest/v1/'+path,{headers:{apikey:B.anonKey,Authorization:'Bearer '+token}});return r.ok?r.json():[]}
+async function setStatus(id,status){await fetch(B.url+'/rest/v1/listings?id=eq.'+id,{method:'PATCH',headers:{apikey:B.anonKey,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status})});loadAll()}
+async function loadAll(){
+ const L=await q('listings?order=created_at.desc&limit=100');
+ document.getElementById('listings').innerHTML=L.length?L.map(x=>`<div class="card"><b>${esc(x.name)}</b> · ${esc(x.type)} · ${esc(x.category)} ${esc(x.subcategory||'')}<br>${esc(x.price)} · ${esc(x.quantity)} · ${esc(x.governorate)} ${x.moisture?'· رطوبة '+esc(x.moisture)+'%':''} ${x.broken?'· كسر '+esc(x.broken)+'%':''}<br><small>${esc(x.seller)} · ${esc(x.phone)} · الحالة: ${esc(x.status)} · ${esc(String(x.created_at).slice(0,10))}</small><br><button onclick="setStatus('${x.id}','approved')">اعتماد ونشر</button><button class="rej" onclick="setStatus('${x.id}','rejected')">رفض</button></div>`).join(''):'لا توجد عروض';
+ const R=await q('registrations?order=created_at.desc&limit=100');
+ document.getElementById('regs').innerHTML=R.length?R.map(x=>`<div class="card"><b>${esc(x.name)}</b> · ${esc(x.activity)} · ${esc(x.governorate)}<br><small>${esc(x.phone)} · ${esc(String(x.created_at).slice(0,10))}</small></div>`).join(''):'لا توجد تسجيلات';
+ const P=await q('reports?order=created_at.desc&limit=100');
+ document.getElementById('reps').innerHTML=P.length?P.map(x=>`<div class="card">بلاغ عن: <b>${esc(x.listing_name)}</b> · البائع: ${esc(x.seller)}<br><small>${esc(String(x.created_at).slice(0,10))}</small></div>`).join(''):'لا توجد بلاغات';
+}
+</script></body></html>
