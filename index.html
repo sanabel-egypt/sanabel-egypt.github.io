@@ -27,6 +27,10 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 <footer><div class="wrap foot"><div><b style="font-size:20px;color:white">سنابل SANABEL</b><div>من الغيط إلى السوق</div></div><div>منصة ربط تجاري B2B مستقلة. سنابل ليست طرفًا في الصفقات ولا تتولى الدفع أو الشحن.</div><div>© 2026 SANABEL · مرحلة التأسيس، التسجيل مجاني</div></div></footer>
 <div class="modalBack" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">إغلاق</button><h2 id="modalTitle">مرحبًا بك في سنابل</h2><div id="modalContent"></div></div></div>
 <script>
+const SANABEL_BACKEND={url:'https://lprneodpfgkqjelhkxzh.supabase.co',anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxwcm5lb2RwZmdrcWplbGhreHpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NzAxMjQsImV4cCI6MjExNDM0NjEyNH0.OqvoytVvf9u8q-Qn09xC2PhggbDbAztYQ69cSvvg11Q'}; // يملأ بعد إنشاء مشروع Supabase
+async function backendInsert(table,row){if(!SANABEL_BACKEND.url)return false;try{const r=await fetch(SANABEL_BACKEND.url+'/rest/v1/'+table,{method:'POST',headers:{apikey:SANABEL_BACKEND.anonKey,Authorization:'Bearer '+SANABEL_BACKEND.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});return r.ok}catch(e){return false}}
+async function backendLoadListings(){if(!SANABEL_BACKEND.url)return;try{const r=await fetch(SANABEL_BACKEND.url+'/rest/v1/listings?status=eq.approved&order=created_at.desc',{headers:{apikey:SANABEL_BACKEND.anonKey,Authorization:'Bearer '+SANABEL_BACKEND.anonKey}});if(!r.ok)return;const rows=await r.json();rows.forEach(x=>listings.unshift({name:x.name,cat:x.category,gov:x.governorate,qty:x.quantity,price:x.price,type:x.type,photo:x.photo||'',seller:x.seller,phone:x.phone,icon:'🌾'}));render()}catch(e){}}
+
 const sample=[
  {name:"أرز شعير عريض — محصول جديد",cat:"أرز شعير",gov:"كفر الشيخ",qty:"25 طن",price:"سعر قابل للتفاوض",icon:"🌾",type:"عرض"},
  {name:"أرز أبيض درجة أولى",cat:"أرز أبيض",gov:"الدقهلية",qty:"10 طن",price:"حسب الاتفاق",icon:"🍚",type:"عرض"},
@@ -77,7 +81,7 @@ function openModal(type){
   const iconMap={'أرز شعير':'🌾','أرز أبيض':'🍚','مخلفات الأرز':'🌱','خدمات المضارب':'🏭','التعبئة والتغليف':'📦','معدات وماكينات':'⚙️'};
   const finish=(photo)=>{
     const item={name:d.get('name'),cat:d.get('cat'),gov:d.get('gov'),qty:d.get('qty'),price:d.get('price'),icon:iconMap[d.get('cat')]||'🌾',type:d.get('type'),photo:photo||'',seller:d.get('seller'),phone:d.get('phone')};
-    listings.unshift(item);
+    listings.unshift(item);backendInsert('listings',{type:item.type,category:item.cat,name:item.name,quantity:item.qty,price:item.price,governorate:item.gov,seller:item.seller,phone:item.phone,photo:item.photo,status:'pending'});
     let saved=saveListings(), photoDropped=false;
     if(!saved&&item.photo){item.photo='';photoDropped=true;saved=saveListings();}
     render(); document.querySelector('#market').scrollIntoView({behavior:'smooth'});
@@ -88,9 +92,9 @@ function openModal(type){
   const f=d.get('photo'); if(f&&f.size){compressPhoto(f,finish);}else finish('');
  };
  const jf=document.getElementById('joinForm');
- if(jf) jf.onsubmit=(e)=>{e.preventDefault();const d=new FormData(jf);const msg='تسجيل تأسيسي في منصة سنابل\nالاسم: '+d.get('name')+'\nرقم الهاتف: '+d.get('phone')+'\nالمحافظة: '+d.get('gov')+'\nنوع النشاط: '+d.get('activity');const mail='mailto:sanabelapp@gmail.com?subject='+encodeURIComponent('تسجيل تأسيسي - منصة سنابل')+'&body='+encodeURIComponent(msg);showMessage('خطوة أخيرة ويوصّلنا تسجيلك ✅',`<p style="color:#68766d;line-height:1.9">بياناتك جاهزة. ابعتها لسنابل بضغطة واحدة وهنفعّل حسابك في مرحلة التأسيس:</p><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" style="text-decoration:none" href="${mail}">ابعت التسجيل بالإيميل</a><a class="btn outline" style="text-decoration:none" href="https://m.me/SanabelRiceEgypt" target="_blank" rel="noopener">راسلنا على فيسبوك</a></p><p style="color:#68766d;font-size:13px;line-height:1.8;white-space:pre-line">${esc(msg)}</p>`);};
+ if(jf) jf.onsubmit=(e)=>{e.preventDefault();const d=new FormData(jf);backendInsert('registrations',{name:d.get('name'),phone:d.get('phone'),governorate:d.get('gov'),activity:d.get('activity')});const msg='تسجيل تأسيسي في منصة سنابل\nالاسم: '+d.get('name')+'\nرقم الهاتف: '+d.get('phone')+'\nالمحافظة: '+d.get('gov')+'\nنوع النشاط: '+d.get('activity');const mail='mailto:sanabelapp@gmail.com?subject='+encodeURIComponent('تسجيل تأسيسي - منصة سنابل')+'&body='+encodeURIComponent(msg);showMessage('خطوة أخيرة ويوصّلنا تسجيلك ✅',`<p style="color:#68766d;line-height:1.9">بياناتك جاهزة. ابعتها لسنابل بضغطة واحدة وهنفعّل حسابك في مرحلة التأسيس:</p><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" style="text-decoration:none" href="${mail}">ابعت التسجيل بالإيميل</a><a class="btn outline" style="text-decoration:none" href="https://m.me/SanabelRiceEgypt" target="_blank" rel="noopener">راسلنا على فيسبوك</a></p><p style="color:#68766d;font-size:13px;line-height:1.8;white-space:pre-line">${esc(msg)}</p>`);};
 }
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
-render();
+render();backendLoadListings();
 </script>
 </body></html>
